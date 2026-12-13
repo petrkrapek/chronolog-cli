@@ -138,11 +138,13 @@ class TimeTrackerService:
         total = timedelta()
         durations: defaultdict[str, timedelta] = defaultdict(timedelta)
         counts: defaultdict[str, int] = defaultdict(int)
-        for session in self.list_entries(project=project, until=cutoff):
+        until = cutoff if since is not None else None
+        for session in self.list_entries(project=project, until=until):
             start = session.start
-            end = min(session.end or cutoff, cutoff)
+            end = session.end or cutoff
             if since is not None:
                 start = max(start, since)
+                end = min(end, cutoff)
             if start >= end:
                 continue
             total += end - start

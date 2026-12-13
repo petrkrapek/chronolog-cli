@@ -99,6 +99,19 @@ def test_report_period(service: TimeTrackerService, period: str, hours: int, cou
     assert report.rows == (ReportRow("docs", hours * HOUR, 1.0, count),)
 
 
+def test_report_includes_future_completed_sessions_only_in_full_for_all(
+    service: TimeTrackerService,
+) -> None:
+    service.add("docs", 2 * HOUR, at=NOW + HOUR)
+    service.add("docs", HOUR, at=NOW + 3 * HOUR)
+
+    report = service.report(period="all", now=NOW)
+    assert report.total == 3 * HOUR
+    assert report.rows == (ReportRow("docs", 3 * HOUR, 1.0, 2),)
+    for period in ("day", "week", "month"):
+        assert service.report(period=period, now=NOW).total == HOUR
+
+
 def test_report_groups_and_clips_at_midnight(service: TimeTrackerService) -> None:
     midnight = NOW.replace(hour=0)
     service.add("docs", 2 * HOUR, tags=["a", "b"], at=midnight + HOUR)

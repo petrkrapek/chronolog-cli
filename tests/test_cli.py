@@ -95,7 +95,7 @@ def test_export(db: str, tmp_path: Path, run: Callable[..., str]) -> None:
     [
         (["stop"], "No session is running."),
         (["delete", "99"], "Session 99 not found"),
-        (["add", "docs", "invalid"], "Neplatný formát doby: 'invalid'"),
+        (["add", "docs", "invalid"], "Invalid duration format: 'invalid'"),
         (["start", "other"], "A session is already running."),
     ],
 )
